@@ -1,0 +1,31 @@
+# =====================================================================
+# Configuracao do backend Estacione (perfil de desenvolvimento)
+# Ajuste os valores abaixo ao seu PostgreSQL local antes de rodar.
+# =====================================================================
+spring:
+  application:
+    name: estacione
+
+  datasource:
+    # Crie o banco antes: CREATE DATABASE estacione;
+    url: jdbc:postgresql://localhost:5432/estacione
+    # Prefira variaveis de ambiente a credenciais fixas no repositorio.
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      # Em desenvolvimento: 'update'. Em producao, use migracoes (Flyway/Liquibase).
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+# Documentacao interativa (Swagger UI): http://localhost:8080/swagger-ui.html
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
