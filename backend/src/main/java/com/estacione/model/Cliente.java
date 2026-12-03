@@ -8,6 +8,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Column;
 import lombok.Getter;
 import lombok.Setter;
+import jakarta.persistence.OneToMany;
+import java.util.List;
+import java.util.ArrayList;
 
 @Getter
 @Setter
@@ -25,4 +28,7 @@ public class Cliente {
     private String email;
 
     private String telefone;
+
+    @OneToMany(mappedBy = "cliente")
+    private List<Veiculo> veiculos = new ArrayList<>();
 }
