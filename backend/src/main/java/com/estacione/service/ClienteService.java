@@ -1,0 +1,40 @@
+package com.estacione.service;
+
+import com.estacione.dto.ClienteRequestDTO;
+import com.estacione.dto.ClienteResponseDTO;
+import com.estacione.exception.EmailJaCadastradoException;
+import com.estacione.model.Cliente;
+import com.estacione.repository.ClienteRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ClienteService {
+
+    private final ClienteRepository clienteRepository;
+
+    public ClienteService(ClienteRepository clienteRepository) {
+        this.clienteRepository = clienteRepository;
+    }
+
+    @Transactional
+    public ClienteResponseDTO cadastrar(ClienteRequestDTO dto) {
+
+        if (clienteRepository.existsByEmail(dto.getEmail())) {
+            throw new EmailJaCadastradoException("E-mail já cadastrado");
+        }
+
+        Cliente cliente = new Cliente();
+        cliente.setNome(dto.getNome());
+        cliente.setEmail(dto.getEmail());
+        cliente.setTelefone(dto.getTelefone());
+
+        Cliente salvo = clienteRepository.save(cliente);
+
+        return new ClienteResponseDTO(
+                salvo.getId(),
+                salvo.getNome(),
+                salvo.getEmail(),
+                salvo.getTelefone());
+    }
+}
