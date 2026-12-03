@@ -1,0 +1,204 @@
+# Estacione
+
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.1-brightgreen)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+
+Sistema de **gestão de estacionamento e lembretes de fatura**. O objetivo é
+controlar clientes, seus veículos e o histórico de permanência, disparando
+lembretes de cobrança/fatura de forma organizada.
+
+> **Projeto de estudo e portfólio.** Este repositório é construído de forma
+> incremental e didática: cada camada e cada decisão de arquitetura é pensada,
+> implementada e testada com foco em aprendizado — e documentada aqui para
+> servir de vitrine técnica. O frontend será adicionado apenas após a
+> conclusão da API.
+
+---
+
+## Sumário
+
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Modelo de dados](#modelo-de-dados)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Pré-requisitos](#pré-requisitos)
+- [Como rodar](#como-rodar)
+- [Configuração do banco](#configuração-do-banco)
+- [Endpoints](#endpoints)
+- [Roadmap](#roadmap)
+- [Autor](#autor)
+
+---
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|--------|------------|
+| Linguagem | Java 21 |
+| Framework | Spring Boot 3.4.1 |
+| Persistência | Spring Data JPA / Hibernate |
+| Banco de dados | PostgreSQL |
+| Validação | Bean Validation (`spring-boot-starter-validation`) |
+| Documentação da API | springdoc-openapi (Swagger UI) |
+| Redução de boilerplate | Lombok |
+| Build | Maven (wrapper incluído) |
+| Frontend | A definir (implementado após a conclusão da API) |
+
+---
+
+## Arquitetura
+
+O projeto segue a arquitetura **em camadas** clássica, com dependências
+apontando sempre em uma única direção:
+
+```
+Controller  →  Service  →  Repository  →  PostgreSQL
+   (HTTP)      (regras)     (persistência)
+```
+
+| Camada | Responsabilidade |
+|--------|------------------|
+| **Controller** | Porta de entrada HTTP/REST. Valida o *formato* dos dados (DTOs), delega ao Service e devolve a resposta. Não contém regra de negócio. |
+| **Service** | Coração das regras de negócio. Orquestra operações, controla transações e valida invariantes do domínio. Não conhece HTTP. |
+| **Repository** | Única camada que acessa o banco (Spring Data JPA). Consultas e persistência, sem regra de negócio. |
+| **DTOs** | Contratos de entrada/saída da API. Expõem apenas o necessário, evitando vazar as *entities* na borda. |
+| **Model / Entity** | Modelo de persistência mapeado com JPA. |
+
+**Decisões de design:**
+
+- **DTOs em vez de Entities na borda:** separa o contrato público da API do
+  modelo de persistência, permitindo evoluir um sem quebrar o outro.
+- **Sem acesso direto ao Repository no Controller:** mantém as regras de
+  negócio centralizadas e testáveis no Service.
+- **Configuração por variáveis de ambiente:** credenciais do banco não são
+  fixadas no repositório.
+
+---
+
+## Modelo de dados
+
+Relacionamento inicial (em evolução):
+
+```
+Cliente (1) ────< (N) Veiculo
+```
+
+- Um **Cliente** pode ter vários **Veículos** (`@OneToMany`).
+- Cada **Veículo** pertence a um único **Cliente** (`@ManyToOne`).
+- O lado **dono** da FK é o `Veiculo` (possui `@JoinColumn(name = "cliente_id")`).
+- A lista `Cliente.veiculos` é o lado inverso (`mappedBy = "cliente"`).
+
+---
+
+## Estrutura de pastas
+
+```
+Estacione/
+├── backend/
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   └── src/main/
+│       ├── java/com/estacione/
+│       │   ├── EstacioneApplication.java
+│       │   ├── config/          # configurações
+│       │   ├── controller/      # endpoints REST
+│       │   ├── dto/             # contratos de entrada/saída
+│       │   ├── exception/       # tratamento de erros
+│       │   ├── model/           # entities JPA
+│       │   ├── repository/      # acesso a dados
+│       │   └── service/         # regras de negócio
+│       └── resources/
+│           └── application.yml
+└── README.md
+```
+
+> As pastas de `controller`, `service`, `repository`, etc. já existem como
+> estrutura; serão preenchidas nas próximas etapas.
+
+---
+
+## Pré-requisitos
+
+- [JDK 21](https://adoptium.net/)
+- [PostgreSQL](https://www.postgresql.org/) em execução (local ou container)
+- Maven **não** é obrigatório — o projeto inclui o *wrapper* (`mvnw` / `mvnw.cmd`)
+
+---
+
+## Como rodar
+
+```bash
+# 1) Clone o repositório
+git clone https://github.com/fonsecamarco/estacione.git
+cd estacione/backend
+
+# 2) Crie o banco no PostgreSQL
+#    psql -c "CREATE DATABASE estacione;"
+
+# 3) Suba a aplicação (Linux/macOS)
+./mvnw spring-boot:run
+
+#    Windows (PowerShell)
+.\mvnw.cmd spring-boot:run
+```
+
+A API sobe em `http://localhost:8080`.
+
+---
+
+## Configuração do banco
+
+A configuração fica em `backend/src/main/resources/application.yml` e lê
+credenciais de variáveis de ambiente (com valores padrão para desenvolvimento):
+
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `DB_USER` | `postgres` | Usuário do PostgreSQL |
+| `DB_PASSWORD` | `postgres` | Senha do PostgreSQL |
+
+A URL padrão é `jdbc:postgresql://localhost:5432/estacione`.
+
+> Em desenvolvimento usamos `ddl-auto: update`. Em produção, o correto é
+> migrar para migrações versionadas (Flyway/Liquibase).
+
+---
+
+## Endpoints
+
+> API em construção. Os endpoints serão documentados aqui à medida que forem
+> implementados.
+
+Quando disponível, a documentação interativa estará em:
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+
+---
+
+## Roadmap
+
+- [x] Estrutura do projeto Spring Boot e configuração do PostgreSQL
+- [x] Entidades `Cliente` e `Veiculo` com relacionamento `1:N`
+- [ ] DTOs de entrada/saída e validações
+- [ ] Repositories (`ClienteRepository`, `VeiculoRepository`)
+- [ ] Regras de negócio nos Services (ex.: placa única, CPF)
+- [ ] Endpoints REST (CRUD de cliente e veículo)
+- [ ] Tratamento global de exceções
+- [ ] Testes automatizados (unitários e de integração)
+- [ ] Documentação dos endpoints no Swagger
+- [ ] Definição e implementação do frontend
+
+---
+
+## Autor
+
+Desenvolvido por **Marco Fonseca** como projeto de estudo e portfólio.
+
+- GitHub: [@fonsecamarco](https://github.com/fonsecamarco)
+
+---
+
+## Licença
+
+Licença a definir.
