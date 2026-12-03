@@ -24,6 +24,9 @@ spring:
 
 server:
   port: 8080
+  error:
+    # Nunca expor stack trace na resposta HTTP.
+    include-stacktrace: never
 
 # Documentacao interativa (Swagger UI): http://localhost:8080/swagger-ui.html
 springdoc:
