@@ -200,8 +200,11 @@ retorna `409 Conflict`.
 | Status | Situação | Corpo |
 |--------|----------|-------|
 | `201 Created` | cliente criado | `{"id": 1, "nome": "...", "email": "...", "telefone": "..."}` |
-| `400 Bad Request` | dados inválidos (formato) | detalhes da validação |
+| `400 Bad Request` | dados inválidos (formato) | `{"mensagem": "email: ...; nome: ...; telefone: ...; "}` |
 | `409 Conflict` | e-mail já cadastrado | `{"mensagem": "E-mail já cadastrado"}` |
+
+> Erros (`400` e `409`) usam o mesmo formato de corpo: `{"mensagem": "<detalhes>"}`.
+> Stack traces nunca são expostos na resposta.
 
 Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 
