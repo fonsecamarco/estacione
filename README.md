@@ -114,8 +114,8 @@ Estacione/
 └── README.md
 ```
 
-> As pastas de `controller`, `service`, `repository`, etc. já existem como
-> estrutura; serão preenchidas nas próximas etapas.
+> As camadas `controller`, `service`, `repository`, `dto` e `exception` já
+> possuem a implementação do fluxo de cadastro de `Cliente`.
 
 ---
 
@@ -160,6 +160,13 @@ credenciais de variáveis de ambiente (com valores padrão para desenvolvimento)
 
 A URL padrão é `jdbc:postgresql://localhost:5432/estacione`.
 
+Subir o banco rapidamente com Docker (já cria o banco `estacione` com
+usuário/senha `postgres`/`postgres`, batendo com os padrões):
+
+```bash
+docker run --name estacione-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=estacione -p 5432:5432 -d postgres:16
+```
+
 > Em desenvolvimento usamos `ddl-auto: update`. Em produção, o correto é
 > migrar para migrações versionadas (Flyway/Liquibase).
 
@@ -167,12 +174,36 @@ A URL padrão é `jdbc:postgresql://localhost:5432/estacione`.
 
 ## Endpoints
 
-> API em construção. Os endpoints serão documentados aqui à medida que forem
-> implementados.
+### `POST /clientes` — cadastra um cliente
 
-Quando disponível, a documentação interativa estará em:
+Cria um cliente. O e-mail é único: tentar cadastrar um e-mail já existente
+retorna `409 Conflict`.
 
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
+**Corpo da requisição:**
+
+| Campo | Tipo | Obrigatório | Validação |
+|-------|------|-------------|-----------|
+| `nome` | string | sim | não vazio |
+| `email` | string | sim | formato de e-mail válido |
+| `telefone` | string | sim | não vazio |
+
+```json
+{
+  "nome": "Marco",
+  "email": "marco@teste.com",
+  "telefone": "11999999999"
+}
+```
+
+**Respostas:**
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `201 Created` | cliente criado | `{"id": 1, "nome": "...", "email": "...", "telefone": "..."}` |
+| `400 Bad Request` | dados inválidos (formato) | detalhes da validação |
+| `409 Conflict` | e-mail já cadastrado | `{"mensagem": "E-mail já cadastrado"}` |
+
+Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 
 ---
 
@@ -180,11 +211,15 @@ Quando disponível, a documentação interativa estará em:
 
 - [x] Estrutura do projeto Spring Boot e configuração do PostgreSQL
 - [x] Entidades `Cliente` e `Veiculo` com relacionamento `1:N`
-- [ ] DTOs de entrada/saída e validações
-- [ ] Repositories (`ClienteRepository`, `VeiculoRepository`)
-- [ ] Regras de negócio nos Services (ex.: placa única, CPF)
-- [ ] Endpoints REST (CRUD de cliente e veículo)
-- [ ] Tratamento global de exceções
+- [x] DTOs de `Cliente` (request/response/erro) e validações
+- [ ] DTOs de `Veiculo`
+- [x] `ClienteRepository`
+- [ ] `VeiculoRepository`
+- [x] Regra de negócio de cadastro de `Cliente` no Service (e-mail único)
+- [ ] Regras de negócio de `Veiculo` (ex.: placa única)
+- [x] Endpoint `POST /clientes` (cadastro de cliente)
+- [ ] Demais endpoints REST (CRUD completo de cliente e veículo)
+- [x] Tratamento global de exceções (e-mail duplicado → 409)
 - [ ] Testes automatizados (unitários e de integração)
 - [ ] Documentação dos endpoints no Swagger
 - [ ] Definição e implementação do frontend
