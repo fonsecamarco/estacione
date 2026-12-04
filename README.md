@@ -114,8 +114,9 @@ Estacione/
 └── README.md
 ```
 
-> As camadas `controller`, `service`, `repository`, `dto` e `exception` já
-> possuem a implementação do fluxo de cadastro de `Cliente`.
+> O fluxo de cadastro de `Cliente` está completo (controller, service,
+> repository, DTOs e exceções). Para `Veiculo`, já existem a Entity, os DTOs,
+> o repository e a regra de negócio no service; falta o endpoint.
 
 ---
 
@@ -215,11 +216,11 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Estrutura do projeto Spring Boot e configuração do PostgreSQL
 - [x] Entidades `Cliente` e `Veiculo` com relacionamento `1:N`
 - [x] DTOs de `Cliente` (request/response/erro) e validações
-- [ ] DTOs de `Veiculo`
+- [x] DTOs de `Veiculo`
 - [x] `ClienteRepository`
-- [ ] `VeiculoRepository`
+- [x] `VeiculoRepository`
 - [x] Regra de negócio de cadastro de `Cliente` no Service (e-mail único)
-- [ ] Regras de negócio de `Veiculo` (ex.: placa única)
+- [x] Regras de negócio de `Veiculo` (ex.: placa única)
 - [x] Endpoint `POST /clientes` (cadastro de cliente)
 - [ ] Demais endpoints REST (CRUD completo de cliente e veículo)
 - [x] Tratamento global de exceções (e-mail duplicado → 409)
