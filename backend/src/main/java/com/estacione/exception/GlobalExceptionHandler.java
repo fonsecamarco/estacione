@@ -16,6 +16,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResponseDTO(ex.getMessage()));
     }
 
+    @ExceptionHandler(PlacaJaCadastradaException.class)
+    public ResponseEntity<ErroResponseDTO> tratarPlacaJaCadastrada(PlacaJaCadastradaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ClienteNaoEncontradoException.class)
+    public ResponseEntity<ErroResponseDTO> tratarClienteNaoEncontrado(ClienteNaoEncontradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponseDTO> tratarValidacao(MethodArgumentNotValidException ex) {
         StringBuilder mensagem = new StringBuilder();
