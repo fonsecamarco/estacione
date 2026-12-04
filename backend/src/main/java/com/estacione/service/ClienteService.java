@@ -2,10 +2,12 @@ package com.estacione.service;
 
 import com.estacione.dto.ClienteRequestDTO;
 import com.estacione.dto.ClienteResponseDTO;
+import com.estacione.exception.ClienteComVeiculosException;
 import com.estacione.exception.ClienteNaoEncontradoException;
 import com.estacione.exception.EmailJaCadastradoException;
 import com.estacione.model.Cliente;
 import com.estacione.repository.ClienteRepository;
+import com.estacione.repository.VeiculoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -15,9 +17,11 @@ import java.util.ArrayList;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
+    private final VeiculoRepository veiculoRepository;
 
-    public ClienteService(ClienteRepository clienteRepository) {
+    public ClienteService(ClienteRepository clienteRepository, VeiculoRepository veiculoRepository) {
         this.clienteRepository = clienteRepository;
+        this.veiculoRepository = veiculoRepository;
     }
 
     @Transactional
@@ -90,6 +94,18 @@ public class ClienteService {
                 salvo.getNome(),
                 salvo.getEmail(),
                 salvo.getTelefone());
+    }
+
+    @Transactional
+    public void deletar(Long id) {
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado"));
+
+        if (veiculoRepository.existsByClienteId(id)) {
+            throw new ClienteComVeiculosException("Impossível deletar cliente com veículo cadastrado");
+        }
+
+        clienteRepository.delete(cliente);
     }
 
 }
