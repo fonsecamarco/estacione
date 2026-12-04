@@ -206,6 +206,47 @@ retorna `409 Conflict`.
 > Erros (`400` e `409`) usam o mesmo formato de corpo: `{"mensagem": "<detalhes>"}`.
 > Stack traces nunca são expostos na resposta.
 
+### `GET /clientes` — lista clientes
+
+Retorna todos os clientes cadastrados.
+
+**Resposta:** `200 OK`
+
+```json
+[
+  {"id": 1, "nome": "Marco", "email": "marco@teste.com", "telefone": "11999999999"}
+]
+```
+
+### `GET /clientes/{id}` — busca cliente por id
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `200 OK` | encontrado | `{"id": 1, "nome": "...", "email": "...", "telefone": "..."}` |
+| `404 Not Found` | id inexistente | `{"mensagem": "Cliente não encontrado"}` |
+
+### `PUT /clientes/{id}` — atualiza cliente
+
+Mesmo corpo do `POST`. O e-mail continua único, mas é permitido manter o
+próprio e-mail ou trocar por um que esteja livre.
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `200 OK` | atualizado | cliente atualizado |
+| `400 Bad Request` | dados inválidos | `{"mensagem": "..."}` |
+| `404 Not Found` | id inexistente | `{"mensagem": "Cliente não encontrado"}` |
+| `409 Conflict` | e-mail de outro cliente | `{"mensagem": "E-mail já cadastrado"}` |
+
+### `DELETE /clientes/{id}` — remove cliente
+
+Bloqueia a exclusão se o cliente ainda possuir veículos (preserva histórico/faturas).
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `204 No Content` | removido | (vazio) |
+| `404 Not Found` | id inexistente | `{"mensagem": "Cliente não encontrado"}` |
+| `409 Conflict` | cliente possui veículos | `{"mensagem": "Impossível deletar cliente com veículo cadastrado"}` |
+
 ### `POST /veiculos` — cadastra um veículo
 
 Cria um veículo vinculado a um cliente existente. A placa é única: tentar
@@ -241,6 +282,44 @@ inexistente retorna `404 Not Found`.
 | `404 Not Found` | cliente inexistente | `{"mensagem": "Cliente não encontrado"}` |
 | `409 Conflict` | placa já cadastrada | `{"mensagem": "Placa já cadastrada"}` |
 
+### `GET /veiculos` — lista veículos
+
+Retorna todos os veículos cadastrados.
+
+**Resposta:** `200 OK`
+
+```json
+[
+  {"id": 1, "placa": "ABC1D23", "modelo": "Gol", "cor": "Prata", "ano": 2020, "clienteId": 1}
+]
+```
+
+### `GET /veiculos/{id}` — busca veículo por id
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `200 OK` | encontrado | veículo |
+| `404 Not Found` | id inexistente | `{"mensagem": "Veículo não encontrado"}` |
+
+### `PUT /veiculos/{id}` — atualiza veículo
+
+Mesmo corpo do `POST`. A placa continua única e o `clienteId` deve existir;
+é permitido trocar o dono do veículo.
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `200 OK` | atualizado | veículo atualizado |
+| `400 Bad Request` | dados inválidos | `{"mensagem": "..."}` |
+| `404 Not Found` | veículo ou cliente inexistente | `{"mensagem": "..."}` |
+| `409 Conflict` | placa de outro veículo | `{"mensagem": "Placa já cadastrada"}` |
+
+### `DELETE /veiculos/{id}` — remove veículo
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `204 No Content` | removido | (vazio) |
+| `404 Not Found` | id inexistente | `{"mensagem": "Veículo não encontrado"}` |
+
 Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 
 ---
@@ -257,7 +336,7 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Regras de negócio de `Veiculo` (ex.: placa única)
 - [x] Endpoint `POST /clientes` (cadastro de cliente)
 - [x] Endpoint `POST /veiculos` (cadastro de veículo)
-- [ ] Demais endpoints REST (CRUD completo de cliente e veículo)
+- [x] CRUD completo de `Cliente` e `Veiculo` (criar, listar, buscar, atualizar e excluir)
 - [x] Tratamento global de exceções (e-mail/placa duplicados → 409, cliente inexistente → 404)
 - [ ] Testes automatizados (unitários e de integração)
 - [ ] Documentação dos endpoints no Swagger
