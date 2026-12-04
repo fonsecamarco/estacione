@@ -10,6 +10,8 @@ import com.estacione.repository.ClienteRepository;
 import com.estacione.repository.VeiculoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.ArrayList;
 import com.estacione.exception.VeiculoNaoEncontradoException;
 
 @Service
@@ -63,7 +65,21 @@ public class VeiculoService {
                 veiculo.getModelo(),
                 veiculo.getCor(),
                 veiculo.getAno(),
-                veiculo.getCliente().getId()
-       );
+                veiculo.getCliente().getId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<VeiculoResponseDTO> listarTodos() {
+
+        List<Veiculo> veiculos = veiculoRepository.findAll();
+
+        List<VeiculoResponseDTO> resposta = new ArrayList<>();
+
+        for (Veiculo v : veiculos) {
+            VeiculoResponseDTO dto = new VeiculoResponseDTO(v.getId(), v.getPlaca(), v.getModelo(), v.getCor(), v.getAno(), v.getCliente().getId());
+            resposta.add(dto);
+        }
+
+        return resposta;
     }
 }

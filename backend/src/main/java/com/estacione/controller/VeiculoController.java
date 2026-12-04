@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import java.util.List;
 
 @RestController
 @RequestMapping("/veiculos")
@@ -34,5 +35,10 @@ public class VeiculoController {
     public ResponseEntity<VeiculoResponseDTO> buscarPorId(@PathVariable Long id) {
     
         return ResponseEntity.ok(veiculoService.buscarPorId(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<VeiculoResponseDTO>> listar() {
+        return ResponseEntity.ok(veiculoService.listarTodos());
     }
 }
