@@ -2,6 +2,7 @@ package com.estacione.service;
 
 import com.estacione.dto.ClienteRequestDTO;
 import com.estacione.dto.ClienteResponseDTO;
+import com.estacione.exception.ClienteNaoEncontradoException;
 import com.estacione.exception.EmailJaCadastradoException;
 import com.estacione.model.Cliente;
 import com.estacione.repository.ClienteRepository;
@@ -36,5 +37,18 @@ public class ClienteService {
                 salvo.getNome(),
                 salvo.getEmail(),
                 salvo.getTelefone());
+    }
+    
+    @Transactional(readOnly = true)
+    public ClienteResponseDTO buscarPorId(Long id) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado"));
+
+        return new ClienteResponseDTO(
+                cliente.getId(),
+                cliente.getNome(),
+                cliente.getEmail(),
+                cliente.getTelefone());
     }
 }
