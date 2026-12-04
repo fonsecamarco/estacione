@@ -112,4 +112,12 @@ public class VeiculoService {
                 salvo.getAno(),
                 salvo.getCliente().getId());
     }
+
+    @Transactional
+    public void deletar(Long id) {
+        Veiculo veiculo = veiculoRepository.findById(id)
+                .orElseThrow(() -> new VeiculoNaoEncontradoException("Veículo não encontrado"));
+
+        veiculoRepository.delete(veiculo);
+    }
 }
