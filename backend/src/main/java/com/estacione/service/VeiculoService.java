@@ -10,6 +10,7 @@ import com.estacione.repository.ClienteRepository;
 import com.estacione.repository.VeiculoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.estacione.exception.VeiculoNaoEncontradoException;
 
 @Service
 public class VeiculoService {
@@ -48,5 +49,21 @@ public class VeiculoService {
                 salvo.getAno(),
                 salvo.getCliente().getId()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public VeiculoResponseDTO buscarPorId(Long id) {
+
+        Veiculo veiculo = veiculoRepository.findById(id)
+                .orElseThrow(() -> new VeiculoNaoEncontradoException("Veículo não encontrado"));
+
+        return new VeiculoResponseDTO(
+                veiculo.getId(),
+                veiculo.getPlaca(),
+                veiculo.getModelo(),
+                veiculo.getCor(),
+                veiculo.getAno(),
+                veiculo.getCliente().getId()
+       );
     }
 }

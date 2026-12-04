@@ -31,6 +31,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResponseDTO(ex.getMessage()));
     }
 
+    @ExceptionHandler(VeiculoNaoEncontradoException.class)
+    public ResponseEntity<ErroResponseDTO> tratarVeiculoNaoEncontrado(VeiculoNaoEncontradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponseDTO> tratarValidacao(MethodArgumentNotValidException ex) {
         StringBuilder mensagem = new StringBuilder();
