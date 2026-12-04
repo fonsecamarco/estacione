@@ -82,4 +82,34 @@ public class VeiculoService {
 
         return resposta;
     }
+
+    @Transactional
+    public VeiculoResponseDTO atualizar(Long id, VeiculoRequestDTO dto) {
+
+        Veiculo veiculo = veiculoRepository.findById(id)
+                .orElseThrow(() -> new VeiculoNaoEncontradoException("Veículo não encontrado"));
+
+        if (veiculoRepository.existsByPlacaAndIdNot(dto.getPlaca(), id)) {
+            throw new PlacaJaCadastradaException("Placa já cadastrada");
+        }
+
+        Cliente cliente = clienteRepository.findById(dto.getClienteId())
+                .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado"));
+
+        veiculo.setPlaca(dto.getPlaca());
+        veiculo.setModelo(dto.getModelo());
+        veiculo.setCor(dto.getCor());
+        veiculo.setAno(dto.getAno());
+        veiculo.setCliente(cliente);
+
+        Veiculo salvo = veiculoRepository.save(veiculo);
+
+        return new VeiculoResponseDTO(
+                salvo.getId(),
+                salvo.getPlaca(),
+                salvo.getModelo(),
+                salvo.getCor(),
+                salvo.getAno(),
+                salvo.getCliente().getId());
+    }
 }
