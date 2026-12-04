@@ -114,9 +114,8 @@ Estacione/
 └── README.md
 ```
 
-> O fluxo de cadastro de `Cliente` está completo (controller, service,
-> repository, DTOs e exceções). Para `Veiculo`, já existem a Entity, os DTOs,
-> o repository e a regra de negócio no service; falta o endpoint.
+> Os fluxos de cadastro de `Cliente` e de `Veiculo` estão completos
+> (controller, service, repository, DTOs e exceções).
 
 ---
 
@@ -207,6 +206,41 @@ retorna `409 Conflict`.
 > Erros (`400` e `409`) usam o mesmo formato de corpo: `{"mensagem": "<detalhes>"}`.
 > Stack traces nunca são expostos na resposta.
 
+### `POST /veiculos` — cadastra um veículo
+
+Cria um veículo vinculado a um cliente existente. A placa é única: tentar
+cadastrar uma placa já existente retorna `409 Conflict`. Um `clienteId`
+inexistente retorna `404 Not Found`.
+
+**Corpo da requisição:**
+
+| Campo | Tipo | Obrigatório | Validação |
+|-------|------|-------------|-----------|
+| `placa` | string | sim | não vazio e única |
+| `modelo` | string | sim | não vazio |
+| `cor` | string | sim | não vazio |
+| `ano` | inteiro | não | — |
+| `clienteId` | inteiro | sim | deve existir |
+
+```json
+{
+  "placa": "ABC1D23",
+  "modelo": "Gol",
+  "cor": "Prata",
+  "ano": 2020,
+  "clienteId": 1
+}
+```
+
+**Respostas:**
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `201 Created` | veículo criado | `{"id": 1, "placa": "ABC1D23", "modelo": "Gol", "cor": "Prata", "ano": 2020, "clienteId": 1}` |
+| `400 Bad Request` | dados inválidos (formato) | `{"mensagem": "placa: ...; modelo: ...; "}` |
+| `404 Not Found` | cliente inexistente | `{"mensagem": "Cliente não encontrado"}` |
+| `409 Conflict` | placa já cadastrada | `{"mensagem": "Placa já cadastrada"}` |
+
 Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 
 ---
@@ -222,8 +256,9 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Regra de negócio de cadastro de `Cliente` no Service (e-mail único)
 - [x] Regras de negócio de `Veiculo` (ex.: placa única)
 - [x] Endpoint `POST /clientes` (cadastro de cliente)
+- [x] Endpoint `POST /veiculos` (cadastro de veículo)
 - [ ] Demais endpoints REST (CRUD completo de cliente e veículo)
-- [x] Tratamento global de exceções (e-mail duplicado → 409)
+- [x] Tratamento global de exceções (e-mail/placa duplicados → 409, cliente inexistente → 404)
 - [ ] Testes automatizados (unitários e de integração)
 - [ ] Documentação dos endpoints no Swagger
 - [ ] Definição e implementação do frontend
