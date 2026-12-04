@@ -1,0 +1,52 @@
+package com.estacione.service;
+
+import com.estacione.dto.VeiculoRequestDTO;
+import com.estacione.dto.VeiculoResponseDTO;
+import com.estacione.exception.ClienteNaoEncontradoException;
+import com.estacione.exception.PlacaJaCadastradaException;
+import com.estacione.model.Cliente;
+import com.estacione.model.Veiculo;
+import com.estacione.repository.ClienteRepository;
+import com.estacione.repository.VeiculoRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class VeiculoService {
+
+    private final VeiculoRepository veiculoRepository;
+    private final ClienteRepository clienteRepository;
+
+    public VeiculoService(VeiculoRepository veiculoRepository, ClienteRepository clienteRepository) {
+        this.veiculoRepository = veiculoRepository;
+        this.clienteRepository = clienteRepository;
+    }
+
+    @Transactional
+    public VeiculoResponseDTO cadastrar(VeiculoRequestDTO dto) {
+
+        if (veiculoRepository.existsByPlaca(dto.getPlaca())) {
+            throw new PlacaJaCadastradaException("Placa já cadastrada");
+        }
+
+        Cliente cliente = clienteRepository.findById(dto.getClienteId())
+                .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado"));
+
+        Veiculo veiculo = new Veiculo();
+        veiculo.setPlaca(dto.getPlaca());
+        veiculo.setModelo(dto.getModelo());
+        veiculo.setCor(dto.getCor());
+        veiculo.setAno(dto.getAno());
+        veiculo.setCliente(cliente);
+        Veiculo salvo = veiculoRepository.save(veiculo);
+
+        return new VeiculoResponseDTO(
+                salvo.getId(),
+                salvo.getPlaca(),
+                salvo.getModelo(),
+                salvo.getCor(),
+                salvo.getAno(),
+                salvo.getCliente().getId()
+        );
+    }
+}
