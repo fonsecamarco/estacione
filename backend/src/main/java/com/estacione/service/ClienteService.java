@@ -8,6 +8,8 @@ import com.estacione.model.Cliente;
 import com.estacione.repository.ClienteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.ArrayList;
 
 @Service
 public class ClienteService {
@@ -51,4 +53,20 @@ public class ClienteService {
                 cliente.getEmail(),
                 cliente.getTelefone());
     }
+
+    @Transactional(readOnly = true)
+    public List<ClienteResponseDTO> listarTodos() {
+
+        List<Cliente> clientes = clienteRepository.findAll();
+
+        List<ClienteResponseDTO> resposta = new ArrayList<>();
+
+        for (Cliente c : clientes) {
+            ClienteResponseDTO dto = new ClienteResponseDTO(c.getId(), c.getNome(), c.getEmail(), c.getTelefone());
+            resposta.add(dto);
+        }
+
+        return resposta;
+    }
+
 }
