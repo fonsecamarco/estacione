@@ -69,4 +69,27 @@ public class ClienteService {
         return resposta;
     }
 
+    @Transactional
+    public ClienteResponseDTO atualizar(Long id, ClienteRequestDTO dto) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado"));
+
+        if (clienteRepository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+            throw new EmailJaCadastradoException("E-mail já cadastrado");
+        }
+
+        cliente.setNome(dto.getNome());
+        cliente.setEmail(dto.getEmail());
+        cliente.setTelefone(dto.getTelefone());
+
+        Cliente salvo = clienteRepository.save(cliente);
+
+        return new ClienteResponseDTO(
+                salvo.getId(),
+                salvo.getNome(),
+                salvo.getEmail(),
+                salvo.getTelefone());
+    }
+
 }
