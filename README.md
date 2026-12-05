@@ -102,7 +102,6 @@ Estacione/
 │   └── src/main/
 │       ├── java/com/estacione/
 │       │   ├── EstacioneApplication.java
-│       │   ├── config/          # configurações
 │       │   ├── controller/      # endpoints REST
 │       │   ├── dto/             # contratos de entrada/saída
 │       │   ├── exception/       # tratamento de erros
