@@ -24,8 +24,9 @@ Thumbs.db
 *.env
 application-local.yml
 
-# ---- Agente / instrucoes locais ----
-AGENTS.md
+# ---- Agente / instrucoes locais (privado) ----
+.opencode/agent/mentor.md
+opencode.json
 
 # ---- Frontend (React / Node) ----
 node_modules/
