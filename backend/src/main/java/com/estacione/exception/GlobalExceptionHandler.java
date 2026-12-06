@@ -36,6 +36,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErroResponseDTO(ex.getMessage()));
     }
 
+    @ExceptionHandler(PermanenciaNaoEncontradaException.class)
+    public ResponseEntity<ErroResponseDTO> tratarPermanenciaNaoEncontrada(PermanenciaNaoEncontradaException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
+    @ExceptionHandler(PermanenciaJaAbertaException.class)
+    public ResponseEntity<ErroResponseDTO> tratarPermanenciaJaAberta(PermanenciaJaAbertaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
+    @ExceptionHandler(PermanenciaJaFinalizadaException.class)
+    public ResponseEntity<ErroResponseDTO> tratarPermanenciaJaFinalizada(PermanenciaJaFinalizadaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResponseDTO(ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponseDTO> tratarValidacao(MethodArgumentNotValidException ex) {
         StringBuilder mensagem = new StringBuilder();
