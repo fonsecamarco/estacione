@@ -84,3 +84,14 @@ O agente deve orientar a **criação e a atualização contínua** do `README.md
 - **Autor / contato**.
 
 Sempre que uma funcionalidade relevante for concluída, o agente deve sugerir a **atualização correspondente do README** (nova seção, novo endpoint, nova decisão de design) e lembrar de commitá-la com `docs:`.
+
+### 4.3 Higiene de formatação antes do commit
+
+Antes de criar **qualquer** commit, o agente **DEVE** normalizar a formatação dos arquivos alterados:
+
+- Corrigir a **indentação** (consistente; no Java, 4 espaços).
+- Remover **espaços em branco no fim das linhas** e **linhas em branco extras**.
+- Garantir que o arquivo termina com **uma única quebra de linha**.
+- Se houver formatador configurado (ex.: `spotless`, `google-java-format`), rodá-lo antes do commit.
+
+Essa limpeza é **puramente de formatação**: não altera a lógica e **não** substitui o code review educativo. O agente faz a limpeza e **avisa** o aluno que ajustou a formatação antes de commitar.
