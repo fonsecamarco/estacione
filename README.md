@@ -45,7 +45,7 @@ lembretes de cobrança/fatura de forma organizada.
 | Documentação da API | springdoc-openapi (Swagger UI) |
 | Redução de boilerplate | Lombok |
 | Build | Maven (wrapper incluído) |
-| Testes | JUnit 5, Mockito, AssertJ, MockMvc (`spring-boot-starter-test`) |
+| Testes | JUnit 5, Mockito, AssertJ, MockMvc, H2 (`spring-boot-starter-test`) |
 | Frontend | A definir (implementado após a conclusão da API) |
 
 ---
@@ -187,6 +187,7 @@ respeitando a arquitetura do projeto:
 |------|-------------|------------|
 | Unitário (`@ExtendWith(MockitoExtension.class)`) | Regras de negócio de `ClienteService` e `VeiculoService` | `Repository` mockado |
 | Web slice (`@WebMvcTest`) | Contrato HTTP dos controllers, validação de DTOs e mapeamento de erros no `GlobalExceptionHandler` | `Service` mockado + `MockMvc` |
+| Integração (`@DataJpaTest`) | Queries dos repositories (`existsBy*`), persistência e o relacionamento `Cliente`↔`Veiculo` | Banco H2 em memória |
 
 Os cenários cobrem cadastro, busca, listagem, atualização e exclusão, além das
 regras de unicidade (e-mail/placa), recurso inexistente (`404`), conflito
@@ -372,7 +373,8 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Tratamento global de exceções (e-mail/placa duplicados → 409, cliente inexistente → 404)
 - [x] Testes unitários de Service (`ClienteService` e `VeiculoService`) com Mockito
 - [x] Testes de Controller (`@WebMvcTest` + MockMvc) de `Cliente` e `Veiculo`
-- [ ] Testes de integração de persistência (`@DataJpaTest` / Testcontainers)
+- [x] Testes de integração de persistência (`@DataJpaTest` com H2 em memória)
+- [ ] Testes ponta a ponta com PostgreSQL real (Testcontainers)
 - [ ] Documentação dos endpoints no Swagger
 - [ ] Definição e implementação do frontend
 
