@@ -81,16 +81,17 @@ Controller  →  Service  →  Repository  →  PostgreSQL
 
 ## Modelo de dados
 
-Relacionamento inicial (em evolução):
+Relacionamentos (em evolução):
 
 ```
 Cliente (1) ────< (N) Veiculo
+Veiculo (1) ────< (N) Permanencia
 ```
 
 - Um **Cliente** pode ter vários **Veículos** (`@OneToMany`).
-- Cada **Veículo** pertence a um único **Cliente** (`@ManyToOne`).
-- O lado **dono** da FK é o `Veiculo` (possui `@JoinColumn(name = "cliente_id")`).
-- A lista `Cliente.veiculos` é o lado inverso (`mappedBy = "cliente"`).
+- Cada **Veículo** pertence a um único **Cliente** (`@ManyToOne`); o lado dono da FK é o `Veiculo` (`@JoinColumn(name = "cliente_id")`).
+- Uma **Permanência** registra a estadia de um **Veículo** (`@ManyToOne`, FK `veiculo_id`); o `Cliente` é alcançado via `Veiculo`.
+- A permanência está **aberta** enquanto `saida` é nula; no check-out, `saida` e `valor` são preenchidos.
 
 ---
 
@@ -353,6 +354,44 @@ Mesmo corpo do `POST`. A placa continua única e o `clienteId` deve existir;
 | `204 No Content` | removido | (vazio) |
 | `404 Not Found` | id inexistente | `{"mensagem": "Veículo não encontrado"}` |
 
+### `POST /permanencias` — check-in (abre uma permanência)
+
+Registra a entrada de um veículo. O **servidor** define a `entrada`
+(`LocalDateTime.now()`); o cliente só informa o veículo. Um veículo não pode ter
+duas permanências abertas.
+
+**Corpo da requisição:**
+
+| Campo | Tipo | Obrigatório | Validação |
+|-------|------|-------------|-----------|
+| `veiculoId` | inteiro | sim | deve existir |
+
+```json
+{ "veiculoId": 1 }
+```
+
+**Respostas:**
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `201 Created` | permanência aberta | `{"id": 1, "veiculoId": 1, "entrada": "...", "saida": null, "valor": null}` |
+| `400 Bad Request` | dados inválidos | `{"mensagem": "veiculoId: ..."}` |
+| `404 Not Found` | veículo inexistente | `{"mensagem": "Veículo não encontrado"}` |
+| `409 Conflict` | veículo já com permanência aberta | `{"mensagem": "Veículo já possui permanência aberta"}` |
+
+### `POST /permanencias/{id}/checkout` — check-out (fecha a permanência)
+
+Fecha a permanência e calcula o `valor` por **hora iniciada** (tarifa fixa,
+arredondando para cima). Não possui corpo de requisição.
+
+**Respostas:**
+
+| Status | Situação | Corpo |
+|--------|----------|-------|
+| `200 OK` | permanência fechada | `{"id": 1, "veiculoId": 1, "entrada": "...", "saida": "...", "valor": 30.00}` |
+| `404 Not Found` | permanência inexistente | `{"mensagem": "Permanência não encontrada"}` |
+| `409 Conflict` | permanência já finalizada | `{"mensagem": "Permanência já finalizada"}` |
+
 Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 
 ---
@@ -371,9 +410,16 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Endpoint `POST /veiculos` (cadastro de veículo)
 - [x] CRUD completo de `Cliente` e `Veiculo` (criar, listar, buscar, atualizar e excluir)
 - [x] Tratamento global de exceções (e-mail/placa duplicados → 409, cliente inexistente → 404)
-- [x] Testes unitários de Service (`ClienteService` e `VeiculoService`) com Mockito
-- [x] Testes de Controller (`@WebMvcTest` + MockMvc) de `Cliente` e `Veiculo`
+- [x] Entidade `Permanencia` + relacionamento com `Veiculo`
+- [x] `PermanenciaRepository` (consulta "existe permanência aberta por veículo")
+- [x] DTOs de `Permanencia` (check-in/response)
+- [x] Check-in e check-out no `PermanenciaService` (valor por hora iniciada)
+- [x] Endpoints `POST /permanencias` e `POST /permanencias/{id}/checkout`
+- [x] Tratamento global de exceções de `Permanencia` (404/409)
+- [x] Testes unitários de Service (`ClienteService`, `VeiculoService`, `PermanenciaService`) com Mockito
+- [x] Testes de Controller (`@WebMvcTest` + MockMvc) de `Cliente`, `Veiculo` e `Permanencia`
 - [x] Testes de integração de persistência (`@DataJpaTest` com H2 em memória)
+- [ ] Regras de cobrança: diária e plano mensal de `Permanencia`
 - [ ] Testes ponta a ponta com PostgreSQL real (Testcontainers)
 - [ ] Documentação dos endpoints no Swagger
 - [ ] Definição e implementação do frontend
