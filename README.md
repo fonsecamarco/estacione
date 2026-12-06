@@ -27,6 +27,7 @@ lembretes de cobrança/fatura de forma organizada.
 - [Como rodar](#como-rodar)
 - [Configuração do banco](#configuração-do-banco)
 - [Endpoints](#endpoints)
+- [Testes](#testes)
 - [Roadmap](#roadmap)
 - [Autor](#autor)
 
@@ -44,6 +45,7 @@ lembretes de cobrança/fatura de forma organizada.
 | Documentação da API | springdoc-openapi (Swagger UI) |
 | Redução de boilerplate | Lombok |
 | Build | Maven (wrapper incluído) |
+| Testes | JUnit 5, Mockito, AssertJ, MockMvc (`spring-boot-starter-test`) |
 | Frontend | A definir (implementado após a conclusão da API) |
 
 ---
@@ -99,22 +101,26 @@ Estacione/
 ├── backend/
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
-│   └── src/main/
-│       ├── java/com/estacione/
-│       │   ├── EstacioneApplication.java
-│       │   ├── controller/      # endpoints REST
-│       │   ├── dto/             # contratos de entrada/saída
-│       │   ├── exception/       # tratamento de erros
-│       │   ├── model/           # entities JPA
-│       │   ├── repository/      # acesso a dados
-│       │   └── service/         # regras de negócio
-│       └── resources/
-│           └── application.yml
+│   ├── src/main/
+│   │   ├── java/com/estacione/
+│   │   │   ├── EstacioneApplication.java
+│   │   │   ├── controller/      # endpoints REST
+│   │   │   ├── dto/             # contratos de entrada/saída
+│   │   │   ├── exception/       # tratamento de erros
+│   │   │   ├── model/           # entities JPA
+│   │   │   ├── repository/      # acesso a dados
+│   │   │   └── service/         # regras de negócio
+│   │   └── resources/
+│   │       └── application.yml
+│   └── src/test/java/com/estacione/
+│       ├── controller/          # testes de web slice (@WebMvcTest)
+│       └── service/             # testes unitários (@MockitoExtension)
 └── README.md
 ```
 
 > Os fluxos de cadastro de `Cliente` e de `Veiculo` estão completos
-> (controller, service, repository, DTOs e exceções).
+> (controller, service, repository, DTOs e exceções). A camada de Service e os
+> controllers possuem testes automatizados — veja [Testes](#testes).
 
 ---
 
@@ -168,6 +174,33 @@ docker run --name estacione-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=esta
 
 > Em desenvolvimento usamos `ddl-auto: update`. Em produção, o correto é
 > migrar para migrações versionadas (Flyway/Liquibase).
+
+---
+
+## Testes
+
+Testes automatizados com **JUnit 5**, **Mockito**, **AssertJ** e **MockMvc**
+(incluídos no `spring-boot-starter-test`). A suíte é organizada por camada,
+respeitando a arquitetura do projeto:
+
+| Tipo | O que cobre | Como isola |
+|------|-------------|------------|
+| Unitário (`@ExtendWith(MockitoExtension.class)`) | Regras de negócio de `ClienteService` e `VeiculoService` | `Repository` mockado |
+| Web slice (`@WebMvcTest`) | Contrato HTTP dos controllers, validação de DTOs e mapeamento de erros no `GlobalExceptionHandler` | `Service` mockado + `MockMvc` |
+
+Os cenários cobrem cadastro, busca, listagem, atualização e exclusão, além das
+regras de unicidade (e-mail/placa), recurso inexistente (`404`), conflito
+(`409`) e dados inválidos (`400`).
+
+```bash
+cd backend
+
+# roda toda a suíte
+./mvnw test          # Windows: .\mvnw.cmd test
+
+# roda uma classe específica
+./mvnw test -Dtest=ClienteServiceTest   # Windows: .\mvnw.cmd test -Dtest=ClienteServiceTest
+```
 
 ---
 
@@ -337,7 +370,9 @@ Documentação interativa (Swagger UI): `http://localhost:8080/swagger-ui.html`
 - [x] Endpoint `POST /veiculos` (cadastro de veículo)
 - [x] CRUD completo de `Cliente` e `Veiculo` (criar, listar, buscar, atualizar e excluir)
 - [x] Tratamento global de exceções (e-mail/placa duplicados → 409, cliente inexistente → 404)
-- [ ] Testes automatizados (unitários e de integração)
+- [x] Testes unitários de Service (`ClienteService` e `VeiculoService`) com Mockito
+- [x] Testes de Controller (`@WebMvcTest` + MockMvc) de `Cliente` e `Veiculo`
+- [ ] Testes de integração de persistência (`@DataJpaTest` / Testcontainers)
 - [ ] Documentação dos endpoints no Swagger
 - [ ] Definição e implementação do frontend
 
