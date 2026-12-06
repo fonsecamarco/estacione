@@ -3,6 +3,8 @@ package com.estacione.service;
 import com.estacione.dto.PermanenciaRequestDTO;
 import com.estacione.dto.PermanenciaResponseDTO;
 import com.estacione.exception.PermanenciaJaAbertaException;
+import com.estacione.exception.PermanenciaJaFinalizadaException;
+import com.estacione.exception.PermanenciaNaoEncontradaException;
 import com.estacione.exception.VeiculoNaoEncontradoException;
 import com.estacione.model.Cliente;
 import com.estacione.model.Permanencia;
@@ -15,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,6 +55,15 @@ class PermanenciaServiceTest {
         PermanenciaRequestDTO dto = new PermanenciaRequestDTO();
         dto.setVeiculoId(veiculoId);
         return dto;
+    }
+
+    private Permanencia permanencia(Long id, Veiculo veiculo, LocalDateTime entrada, LocalDateTime saida) {
+        Permanencia permanencia = new Permanencia();
+        permanencia.setId(id);
+        permanencia.setVeiculo(veiculo);
+        permanencia.setEntrada(entrada);
+        permanencia.setSaida(saida);
+        return permanencia;
     }
 
     @Test
@@ -90,6 +103,49 @@ class PermanenciaServiceTest {
 
         assertThatThrownBy(() -> permanenciaService.checkin(requestDTO(1L)))
                 .isInstanceOf(PermanenciaJaAbertaException.class);
+
+        verify(permanenciaRepository, never()).save(any(Permanencia.class));
+    }
+
+    @Test
+    void deveFazerCheckout() {
+        Veiculo veiculo = veiculo(1L);
+        Permanencia aberta = permanencia(10L, veiculo, LocalDateTime.now().minusMinutes(150), null);
+
+        when(permanenciaRepository.findById(10L)).thenReturn(Optional.of(aberta));
+        when(permanenciaRepository.save(any(Permanencia.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+
+        PermanenciaResponseDTO resposta = permanenciaService.checkout(10L);
+
+        assertThat(resposta.id()).isEqualTo(10L);
+        assertThat(resposta.veiculoId()).isEqualTo(1L);
+        assertThat(resposta.saida()).isNotNull();
+        assertThat(resposta.valor()).isEqualByComparingTo(new BigDecimal("30.00"));
+        verify(permanenciaRepository).save(any(Permanencia.class));
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoCheckoutDePermanenciaInexistente() {
+        when(permanenciaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> permanenciaService.checkout(99L))
+                .isInstanceOf(PermanenciaNaoEncontradaException.class);
+
+        verify(permanenciaRepository, never()).save(any(Permanencia.class));
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoCheckoutDePermanenciaJaFinalizada() {
+        Permanencia fechada = permanencia(
+                10L,
+                veiculo(1L),
+                LocalDateTime.now().minusHours(3),
+                LocalDateTime.now().minusHours(1));
+
+        when(permanenciaRepository.findById(10L)).thenReturn(Optional.of(fechada));
+
+        assertThatThrownBy(() -> permanenciaService.checkout(10L))
+                .isInstanceOf(PermanenciaJaFinalizadaException.class);
 
         verify(permanenciaRepository, never()).save(any(Permanencia.class));
     }
